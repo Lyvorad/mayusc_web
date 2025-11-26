@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="logo-container">
+        <img src="{{ url_for('static', path='/images/logo.png') }}" alt="Mayusc Logo" class="logo">
+        <h1 class="main-title">Mayusc</h1>
+    </div>
+    <p class="tagline">Professional Text Tools with AI</p>
+</div>
+
+<div class="text-tools-container">
+    <!-- Input Section -->
+    <div class="input-section">
+        <label for="text-input" class="section-label">Enter your text:</label>
+        <textarea 
+            id="text-input" 
+            class="text-input" 
+            placeholder="Type or paste your text here..."
+            rows="6"
+        ></textarea>
+        <div class="char-count">
+            <span id="char-count">0</span> characters
+        </div>
+    </div>
+
+    <!-- Operations Section -->
+    <div class="operations-section">
+        <h3 class="section-title">Text Tools</h3>
+        <div class="operations-grid">
+            <button class="operation-btn" data-operation="lowercase" disabled>
+                <span class="btn-icon">abc</span>
+                <span class="btn-text">Lowercase</span>
+            </button>
+            
+            <button class="operation-btn" data-operation="uppercase" disabled>
+                <span class="btn-icon">ABC</span>
+                <span class="btn-text">Uppercase</span>
+            </button>
+            
+            <button class="operation-btn" data-operation="correct" disabled>
+                <span class="btn-icon">🤖</span>
+                <span class="btn-text">AI Correct</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Output Section -->
+    <div class="output-section">
+        <label for="text-output" class="section-label">Processed text:</label>
+        <textarea 
+            id="text-output" 
+            class="text-output" 
+            placeholder="Your processed text will appear here..."
+            rows="6"
+            readonly
+        ></textarea>
+        <div class="output-actions">
+            <button id="copy-btn" class="action-btn" disabled>
+                <span class="btn-icon">📋</span>
+                Copy Text
+            </button>
+            <button id="clear-btn" class="action-btn secondary">
+                <span class="btn-icon">🗑️</span>
+                Clear All
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loading-overlay" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p>Processing with AI...</p>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+<header class="header">
+    <button id="menu-toggle" class="menu-toggle">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+    
+    <div class="header-brand">
+        <img src="{{ url_for('static', path='/images/logo.png') }}" alt="Mayusc" class="header-logo">
+        <h1>Mayusc</h1>
+    </div>
+    
+    <div class="header-actions">
+        <div class="language-switcher">
+            <select id="header-language" class="language-select small">
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+                <option value="fr">FR</option>
+                <option value="de">DE</option>
+            </select>
+        </div>
+    </div>
+</header>

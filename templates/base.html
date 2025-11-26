@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Mayusc - Professional Text Tools{% endblock %}</title>
+    
+    <!-- Meta Tags SEO -->
+    <meta name="description" content="{% block description %}Mayusc - Professional text tools with AI. Convert text to uppercase, lowercase, and AI-powered text correction. Free online text utilities.{% endblock %}">
+    <meta name="keywords" content="text tools, uppercase, lowercase, text correction, AI text, text converter, online text tools">
+    <meta name="author" content="Lyvorad">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Mayusc - Professional Text Tools with AI">
+    <meta property="og:description" content="Free online text tools: convert to uppercase, lowercase, and AI-powered text correction.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mayusc.lat">
+    <meta property="og:image" content="https://mayusc.lat/static/images/og-image.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="{{ url_for('static', path='/images/favicon.ico') }}" type="image/x-icon">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    {% include "partials/sidebar.html" %}
+    
+    <!-- Main Content -->
+    <main id="main-content">
+        {% include "partials/header.html" %}
+        
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+        
+        {% include "partials/footer.html" %}
+    </main>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', path='/js/app.js') }}"></script>
+</body>
+</html>
