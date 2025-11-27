@@ -6,7 +6,7 @@ router = APIRouter()
 
 class TextRequest(BaseModel):
     text: str
-    operation: str  # 'lowercase', 'uppercase', 'correct'
+    operation: str
 
 class TextResponse(BaseModel):
     original_text: str

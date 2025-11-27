@@ -1,34 +1,52 @@
 {% extends "base.html" %}
 
 {% block title %}Privacy Policy - Mayusc{% endblock %}
-
-{% block description %}Privacy policy for Mayusc - Your text data is processed securely and never stored on our servers.{% endblock %}
+{% block description %}Privacy policy for Mayusc text tools. Your text data is processed securely and never stored on our servers.{% endblock %}
+{% block canonical_url %}https://mayusc.lat/privacy{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="content-page">
     <h1>Privacy Policy</h1>
-</div>
+    
+    <div class="content-section">
+        <p><strong>Last Updated:</strong> December 2024</p>
+        
+        <h2>Data Processing</h2>
+        <p>Mayusc is committed to protecting your privacy and ensuring the security of your data. Here's how we handle your information:</p>
+        
+        <h3>Text Processing</h3>
+        <ul class="privacy-list">
+            <li>Your text is processed in real-time and temporarily in memory</li>
+            <li>No text data is permanently stored on our servers</li>
+            <li>All processing happens during your session and is discarded immediately after</li>
+            <li>We do not collect, store, or share your text content</li>
+        </ul>
 
-<div class="content-section">
-    <h2>Data Processing</h2>
-    <p>Mayusc is committed to protecting your privacy. Here's how we handle your data:</p>
-    
-    <h3>Text Processing</h3>
-    <ul>
-        <li>Your text is processed in real-time</li>
-        <li>No text data is stored on our servers</li>
-        <li>All processing happens in memory and is discarded immediately</li>
-    </ul>
-    
-    <h3>AI Correction</h3>
-    <p>When using the AI correction feature, your text is sent to our secure API partner for processing. The text is not stored by the API service.</p>
-    
-    <h3>Cookies</h3>
-    <p>We use minimal cookies only for essential functionality and user preferences.</p>
-    
-    <h3>Contact</h3>
-    <p>If you have any questions about this privacy policy, please contact us.</p>
-    
-    <p class="update-date"><strong>Last updated:</strong> December 2024</p>
+        <h3>AI Correction Service</h3>
+        <p>When using the AI correction feature, your text is securely transmitted to our API partner for processing. The text is not stored by the external service and is only used for the immediate correction request.</p>
+
+        <h3>Cookies and Local Storage</h3>
+        <p>We use minimal local storage to remember your preferences (theme, language, etc.) for a better user experience. This data remains on your device and is not transmitted to our servers.</p>
+
+        <h3>Analytics</h3>
+        <p>We may collect anonymous usage statistics to improve the service. This data cannot be used to identify individual users.</p>
+
+        <h3>Third-Party Services</h3>
+        <p>We use reputable third-party services for hosting and API functionality. All partners are committed to data privacy and security.</p>
+
+        <h3>Your Rights</h3>
+        <p>You have the right to:</p>
+        <ul class="privacy-list">
+            <li>Know how your data is processed</li>
+            <li>Access any personal information we might have</li>
+            <li>Request deletion of your data</li>
+            <li>Opt-out of non-essential data processing</li>
+        </ul>
+
+        <h3>Contact Us</h3>
+        <p>If you have any questions about this privacy policy or our data practices, please contact us.</p>
+
+        <p class="privacy-note"><strong>Note:</strong> This privacy policy may be updated periodically. We recommend checking this page for the latest information.</p>
+    </div>
 </div>
 {% endblock %}

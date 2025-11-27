@@ -4,14 +4,20 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Settings:
-    APP_NAME: str = "Mayusc"
-    APP_VERSION: str = "1.0.0"
-    DESCRIPTION: str = "Professional Text Tools with AI"
+    APP_NAME = "Mayusc"
+    APP_VERSION = "1.0.0"
+    DESCRIPTION = "Professional Text Tools with AI"
+    AUTHOR = "Lyvorad"
+    WEBSITE = "https://mayusc.lat"
     
-    # API Externa de Corrección
-    CORRECTION_API_URL: str = "https://textcorapi.onrender.com/correct"
+    # API Externa
+    CORRECTION_API_URL = "https://textcorapi.onrender.com/correct"
     
-    # Configuración para producción
-    DEBUG: bool = os.getenv("DEBUG", "False").lower() == "true"
+    # SEO
+    META_DESCRIPTION = "Transform and correct your text with AI-powered tools. Convert to uppercase, lowercase, and AI-powered text correction."
+    META_KEYWORDS = "text tools, uppercase, lowercase, text correction, AI text, text converter"
     
+    # Configuración
+    DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+
 settings = Settings()

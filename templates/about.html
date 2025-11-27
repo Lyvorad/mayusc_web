@@ -1,33 +1,38 @@
 {% extends "base.html" %}
 
 {% block title %}About - Mayusc{% endblock %}
-
-{% block description %}Learn more about Mayusc - Professional text tools with AI-powered correction. Developed by Lyvorad.{% endblock %}
+{% block description %}Learn more about Mayusc text tools and the Lyvorad company. Professional text transformation and AI correction.{% endblock %}
+{% block canonical_url %}https://mayusc.lat/about{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="content-page">
     <h1>About Mayusc</h1>
-</div>
-
-<div class="content-section">
-    <h2>What is Mayusc?</h2>
-    <p>Mayusc is a professional text transformation tool that helps you convert and correct your text with AI-powered technology.</p>
     
-    <h3>Features</h3>
-    <ul class="features-list">
-        <li>Convert text to uppercase</li>
-        <li>Convert text to lowercase</li>
-        <li>AI-powered text correction</li>
-        <li>Multi-language support</li>
-        <li>Clean, professional interface</li>
-    </ul>
-    
-    <h3>Technology</h3>
-    <p>Built with FastAPI and modern web technologies for optimal performance.</p>
-</div>
+    <div class="content-section">
+        <h2>What is Mayusc?</h2>
+        <p>Mayusc is a professional text transformation tool designed to help users convert and correct text with AI-powered technology. Our mission is to provide simple yet powerful text utilities for content creators, writers, and professionals.</p>
+    </div>
 
-<div class="content-section">
-    <h2>About Lyvorad</h2>
-    <p>Mayusc is developed and maintained by <strong>Lyvorad</strong>, dedicated to creating useful tools for content creators and professionals.</p>
+    <div class="content-section">
+        <h2>Features</h2>
+        <ul class="features-list">
+            <li><strong>Text Case Conversion</strong> - Convert text to uppercase or lowercase with one click</li>
+            <li><strong>AI-Powered Correction</strong> - Advanced text correction using artificial intelligence</li>
+            <li><strong>Multi-language Support</strong> - Interface available in multiple languages</li>
+            <li><strong>Dark/Light Theme</strong> - Choose your preferred visual theme</li>
+            <li><strong>Responsive Design</strong> - Works perfectly on desktop and mobile devices</li>
+        </ul>
+    </div>
+
+    <div class="content-section">
+        <h2>About Lyvorad</h2>
+        <p>Mayusc is developed and maintained by <strong>Lyvorad</strong>, a company dedicated to creating useful digital tools that enhance productivity and creativity.</p>
+        <p>Our focus is on building applications that are both powerful and easy to use, with a commitment to user privacy and data security.</p>
+    </div>
+
+    <div class="content-section">
+        <h2>Support the Project</h2>
+        <p>If you find Mayusc useful, consider supporting our work through <a href="https://www.paypal.com/paypalme/lyvorad" target="_blank">PayPal</a>. Your support helps us maintain and improve the service.</p>
+    </div>
 </div>
 {% endblock %}

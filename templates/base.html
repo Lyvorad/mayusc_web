@@ -6,31 +6,65 @@
     <title>{% block title %}Mayusc - Professional Text Tools{% endblock %}</title>
     
     <!-- Meta Tags SEO -->
-    <meta name="description" content="{% block description %}Mayusc - Professional text tools with AI. Convert text to uppercase, lowercase, and AI-powered text correction. Free online text utilities.{% endblock %}">
+    <meta name="description" content="{% block description %}Transform and correct your text with AI-powered tools. Convert to uppercase, lowercase, and AI-powered text correction.{% endblock %}">
     <meta name="keywords" content="text tools, uppercase, lowercase, text correction, AI text, text converter, online text tools">
     <meta name="author" content="Lyvorad">
+    <meta name="robots" content="index, follow">
     
     <!-- Open Graph -->
-    <meta property="og:title" content="Mayusc - Professional Text Tools with AI">
-    <meta property="og:description" content="Free online text tools: convert to uppercase, lowercase, and AI-powered text correction.">
+    <meta property="og:title" content="{% block og_title %}Mayusc - Professional Text Tools{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Free online text tools: convert to uppercase, lowercase, and AI-powered text correction.{% endblock %}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://mayusc.lat">
     <meta property="og:image" content="https://mayusc.lat/static/images/og-image.png">
+    <meta property="og:site_name" content="Mayusc">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mayusc - Professional Text Tools">
+    <meta name="twitter:description" content="Free online text tools with AI correction">
+    <meta name="twitter:image" content="https://mayusc.lat/static/images/twitter-image.png">
+    <meta name="twitter:creator" content="@lyvorad">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="{% block canonical_url %}https://mayusc.lat{% endblock %}">
     
     <!-- Favicon -->
     <link rel="icon" href="{{ url_for('static', path='/images/favicon.ico') }}" type="image/x-icon">
+    <link rel="apple-touch-icon" href="{{ url_for('static', path='/images/icon-192.png') }}">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{{ url_for('static', path='/manifest.json') }}">
     
     <!-- CSS -->
     <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
     
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Mayusc",
+        "url": "https://mayusc.lat",
+        "description": "Professional text tools with AI-powered correction",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "Any",
+        "permissions": "browser",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "author": {
+            "@type": "Organization",
+            "name": "Lyvorad"
+        }
+    }
+    </script>
 </head>
 <body>
-    <!-- Sidebar -->
     {% include "partials/sidebar.html" %}
     
-    <!-- Main Content -->
     <main id="main-content">
         {% include "partials/header.html" %}
         
@@ -41,7 +75,6 @@
         {% include "partials/footer.html" %}
     </main>
 
-    <!-- JavaScript -->
     <script src="{{ url_for('static', path='/js/app.js') }}"></script>
 </body>
 </html>

@@ -1,76 +1,60 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="hero-section">
-    <div class="logo-container">
-        <img src="{{ url_for('static', path='/images/logo.png') }}" alt="Mayusc Logo" class="logo">
-        <h1 class="main-title">Mayusc</h1>
-    </div>
-    <p class="tagline">Professional Text Tools with AI</p>
-</div>
-
 <div class="text-tools-container">
-    <!-- Input Section -->
     <div class="input-section">
         <label for="text-input" class="section-label">Enter your text:</label>
-        <textarea 
-            id="text-input" 
-            class="text-input" 
-            placeholder="Type or paste your text here..."
-            rows="6"
-        ></textarea>
-        <div class="char-count">
-            <span id="char-count">0</span> characters
-        </div>
+        <textarea id="text-input" class="text-input" placeholder="Type or paste your text here..." rows="6"></textarea>
+        <div class="char-count"><span id="char-count">0</span> characters</div>
     </div>
 
-    <!-- Operations Section -->
     <div class="operations-section">
         <h3 class="section-title">Text Tools</h3>
         <div class="operations-grid">
-            <button class="operation-btn" data-operation="lowercase" disabled>
-                <span class="btn-icon">abc</span>
-                <span class="btn-text">Lowercase</span>
-            </button>
-            
-            <button class="operation-btn" data-operation="uppercase" disabled>
-                <span class="btn-icon">ABC</span>
-                <span class="btn-text">Uppercase</span>
-            </button>
-            
-            <button class="operation-btn" data-operation="correct" disabled>
-                <span class="btn-icon">🤖</span>
-                <span class="btn-text">AI Correct</span>
-            </button>
+            <button class="operation-btn" data-operation="lowercase" disabled>Lowercase</button>
+            <button class="operation-btn" data-operation="uppercase" disabled>Uppercase</button>
+            <button class="operation-btn" data-operation="correct" disabled>AI Correct</button>
         </div>
     </div>
 
-    <!-- Output Section -->
     <div class="output-section">
         <label for="text-output" class="section-label">Processed text:</label>
-        <textarea 
-            id="text-output" 
-            class="text-output" 
-            placeholder="Your processed text will appear here..."
-            rows="6"
-            readonly
-        ></textarea>
+        <textarea id="text-output" class="text-output" placeholder="Your processed text will appear here..." rows="6" readonly></textarea>
         <div class="output-actions">
-            <button id="copy-btn" class="action-btn" disabled>
-                <span class="btn-icon">📋</span>
-                Copy Text
-            </button>
-            <button id="clear-btn" class="action-btn secondary">
-                <span class="btn-icon">🗑️</span>
-                Clear All
-            </button>
+            <button id="copy-btn" class="action-btn" disabled>Copy Text</button>
+            <button id="clear-btn" class="action-btn secondary">Clear All</button>
         </div>
     </div>
 </div>
 
-<!-- Loading Overlay -->
 <div id="loading-overlay" class="loading-overlay">
     <div class="loading-spinner"></div>
     <p>Processing with AI...</p>
+</div>
+
+<div id="settings-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3>Settings</h3>
+        <div class="setting-item">
+            <label>Language:</label>
+            <select id="language-select" class="setting-select">
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+            </select>
+        </div>
+        <div class="setting-item">
+            <label>Theme:</label>
+            <div class="toggle-switch">
+                <input type="checkbox" id="theme-toggle">
+                <label for="theme-toggle" class="toggle-slider"></label>
+                <span class="toggle-label">Dark Mode</span>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="action-btn secondary" id="close-settings">Close</button>
+        </div>
+    </div>
 </div>
 {% endblock %}

@@ -6,23 +6,39 @@ class MayuscApp {
     }
 
     init() {
-        this.setupEventListeners();
-        this.setupLanguageSelector();
         this.loadUserPreferences();
+        this.setupEventListeners();
+        this.updateUIText();
+        this.setupServiceWorker();
+    }
+
+    loadUserPreferences() {
+        // Cargar tema
+        const savedTheme = localStorage.getItem('mayusc_theme') || 'light';
+        document.body.setAttribute('data-theme', savedTheme);
+        document.getElementById('theme-toggle').checked = savedTheme === 'dark';
+
+        // Cargar idioma
+        this.currentLanguage = localStorage.getItem('mayusc_language') || 'en';
+        document.getElementById('language-select').value = this.currentLanguage;
+
+        // Cargar último texto
+        const lastText = localStorage.getItem('mayusc_lastText');
+        if (lastText) {
+            document.getElementById('text-input').value = lastText;
+            this.handleTextInput(lastText);
+        }
     }
 
     setupEventListeners() {
-        // Sidebar toggle
+        // Sidebar
         document.getElementById('menu-toggle').addEventListener('click', () => this.toggleSidebar());
-        document.getElementById('close-sidebar').addEventListener('click', () => this.closeSidebar());
         document.getElementById('sidebar-overlay').addEventListener('click', () => this.closeSidebar());
 
-        // Text input handling
-        const textInput = document.getElementById('text-input');
-        textInput.addEventListener('input', (e) => this.handleTextInput(e.target.value));
-        textInput.addEventListener('paste', (e) => this.handlePaste(e));
+        // Text input
+        document.getElementById('text-input').addEventListener('input', (e) => this.handleTextInput(e.target.value));
 
-        // Operation buttons
+        // Botones de operación
         document.querySelectorAll('.operation-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 if (!e.currentTarget.disabled) {
@@ -31,104 +47,101 @@ class MayuscApp {
             });
         });
 
-        // Action buttons
+        // Botones de acción
         document.getElementById('copy-btn').addEventListener('click', () => this.copyToClipboard());
         document.getElementById('clear-btn').addEventListener('click', () => this.clearAll());
 
-        // Language selectors
+        // Settings
+        document.getElementById('settings-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            this.showSettingsModal();
+        });
+
+        // Modal settings
+        document.getElementById('close-settings').addEventListener('click', () => this.hideSettingsModal());
+        document.getElementById('theme-toggle').addEventListener('change', (e) => this.toggleTheme(e.target.checked));
         document.getElementById('language-select').addEventListener('change', (e) => this.changeLanguage(e.target.value));
-        document.getElementById('header-language').addEventListener('change', (e) => this.changeLanguage(e.target.value));
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('settings-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'settings-modal') {
+                this.hideSettingsModal();
+            }
+        });
 
         // Keyboard shortcuts
         document.addEventListener('keydown', (e) => this.handleKeyboardShortcuts(e));
-
-        // Prevent form submission
-        document.addEventListener('submit', (e) => e.preventDefault());
     }
 
     toggleSidebar() {
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
-        sidebar.classList.toggle('open');
-        overlay.classList.toggle('show');
-        
-        // Add animation to menu toggle
-        const menuToggle = document.getElementById('menu-toggle');
-        menuToggle.classList.toggle('active');
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebar-overlay').classList.toggle('show');
     }
 
     closeSidebar() {
         document.getElementById('sidebar').classList.remove('open');
         document.getElementById('sidebar-overlay').classList.remove('show');
-        document.getElementById('menu-toggle').classList.remove('active');
     }
 
     handleTextInput(text) {
         const hasText = text.trim().length > 0;
-        const charCount = text.length;
         
-        // Update character count
-        document.getElementById('char-count').textContent = charCount.toLocaleString();
+        // Actualizar contador
+        document.getElementById('char-count').textContent = text.length.toLocaleString();
         
-        // Enable/disable operation buttons
+        // Habilitar/deshabilitar botones
         document.querySelectorAll('.operation-btn').forEach(btn => {
             btn.disabled = !hasText || this.isProcessing;
         });
-
-        // Update copy button
+        
         document.getElementById('copy-btn').disabled = !hasText;
 
-        // Auto-save to localStorage
-        this.saveToLocalStorage('lastText', text);
-    }
-
-    handlePaste(event) {
-        // Allow paste to happen, then handle the input
-        setTimeout(() => {
-            this.handleTextInput(event.target.value);
-        }, 0);
+        // Guardar en localStorage
+        localStorage.setItem('mayusc_lastText', text);
     }
 
     async handleOperation(operation) {
         if (this.isProcessing) return;
         
         const text = document.getElementById('text-input').value.trim();
-        
         if (!text) {
-            this.showError('Please enter some text first');
+            this.showNotification('Please enter some text first', 'error');
             return;
         }
 
         this.setProcessingState(true);
 
         try {
-            const response = await fetch('/api/v1/process-text', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    text: text,
-                    operation: operation
-                })
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
+            let processedText = '';
+            
+            if (operation === 'lowercase') {
+                processedText = text.toLowerCase();
+            } else if (operation === 'uppercase') {
+                processedText = text.toUpperCase();
+            } else if (operation === 'correct') {
+                const response = await fetch('https://textcorapi.onrender.com/correct', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text })
+                });
+                
+                if (response.ok) {
+                    processedText = await response.text();
+                } else {
+                    throw new Error('API error: ' + response.status);
+                }
             }
 
-            const result = await response.json();
-            document.getElementById('text-output').value = result.processed_text;
+            document.getElementById('text-output').value = processedText;
             
-            // Show success message based on operation
             const operationNames = {
                 'lowercase': 'converted to lowercase',
-                'uppercase': 'converted to uppercase', 
+                'uppercase': 'converted to uppercase',
                 'correct': 'corrected with AI'
             };
-            this.showSuccess(`Text successfully ${operationNames[operation]}`);
-
+            
+            this.showNotification(`Text successfully ${operationNames[operation]}`, 'success');
+            
         } catch (error) {
             console.error('Error processing text:', error);
             
@@ -139,7 +152,7 @@ class MayuscApp {
                 errorMessage = 'The correction service is temporarily unavailable.';
             }
             
-            this.showError(errorMessage);
+            this.showNotification(errorMessage, 'error');
         } finally {
             this.setProcessingState(false);
         }
@@ -147,14 +160,12 @@ class MayuscApp {
 
     setProcessingState(processing) {
         this.isProcessing = processing;
-        
-        // Update all buttons
         const hasText = document.getElementById('text-input').value.trim().length > 0;
+        
         document.querySelectorAll('.operation-btn').forEach(btn => {
             btn.disabled = processing || !hasText;
         });
         
-        // Show/hide loading overlay for AI correction
         if (processing) {
             document.getElementById('loading-overlay').classList.add('show');
         } else {
@@ -163,20 +174,18 @@ class MayuscApp {
     }
 
     async copyToClipboard() {
-        const outputText = document.getElementById('text-output').value;
-        
-        if (!outputText) {
-            this.showError('No text to copy');
+        const text = document.getElementById('text-output').value;
+        if (!text) {
+            this.showNotification('No text to copy', 'error');
             return;
         }
 
         try {
-            await navigator.clipboard.writeText(outputText);
-            this.showSuccess('Text copied to clipboard!');
+            await navigator.clipboard.writeText(text);
+            this.showNotification('Text copied to clipboard', 'success');
         } catch (error) {
-            console.error('Error copying text:', error);
-            // Fallback for older browsers
-            this.fallbackCopyToClipboard(outputText);
+            console.error('Copy failed:', error);
+            this.fallbackCopyToClipboard(text);
         }
     }
 
@@ -193,13 +202,13 @@ class MayuscApp {
         try {
             const successful = document.execCommand('copy');
             if (successful) {
-                this.showSuccess('Text copied to clipboard!');
+                this.showNotification('Text copied to clipboard', 'success');
             } else {
                 throw new Error('Copy command failed');
             }
         } catch (error) {
             console.error('Fallback copy failed:', error);
-            this.showError('Failed to copy text. Please select and copy manually.');
+            this.showNotification('Failed to copy text. Please select and copy manually.', 'error');
         } finally {
             document.body.removeChild(textArea);
         }
@@ -212,121 +221,38 @@ class MayuscApp {
         document.getElementById('text-output').value = '';
         document.getElementById('char-count').textContent = '0';
         
-        // Disable all buttons
         document.querySelectorAll('.operation-btn').forEach(btn => {
             btn.disabled = true;
         });
         
         document.getElementById('copy-btn').disabled = true;
+        localStorage.removeItem('mayusc_lastText');
         
-        // Clear localStorage
-        this.removeFromLocalStorage('lastText');
-        
-        this.showSuccess('All fields cleared');
+        this.showNotification('All fields cleared', 'success');
     }
 
-    setupLanguageSelector() {
-        // Set initial language from localStorage or default
-        const savedLanguage = this.getFromLocalStorage('language') || 'en';
-        this.changeLanguage(savedLanguage, false); // false = don't show notification
+    showSettingsModal() {
+        document.getElementById('settings-modal').classList.add('show');
+        this.closeSidebar();
     }
 
-    changeLanguage(lang, showNotification = true) {
+    hideSettingsModal() {
+        document.getElementById('settings-modal').classList.remove('show');
+    }
+
+    toggleTheme(isDark) {
+        const theme = isDark ? 'dark' : 'light';
+        document.body.setAttribute('data-theme', theme);
+        localStorage.setItem('mayusc_theme', theme);
+        
+        this.showNotification(`Theme changed to ${theme} mode`, 'success');
+    }
+
+    changeLanguage(lang) {
         this.currentLanguage = lang;
-        
-        // Update both selectors
-        document.getElementById('language-select').value = lang;
-        document.getElementById('header-language').value = lang;
-        
-        // Save to localStorage
-        this.saveToLocalStorage('language', lang);
-        
-        // Update UI text based on language
-        this.updateUIText(lang);
-        
-        if (showNotification) {
-            this.showSuccess(`Language changed to ${this.getLanguageName(lang)}`);
-        }
-    }
-
-    updateUIText(lang) {
-        const translations = {
-            'en': {
-                inputLabel: 'Enter your text:',
-                inputPlaceholder: 'Type or paste your text here...',
-                outputLabel: 'Processed text:',
-                outputPlaceholder: 'Your processed text will appear here...',
-                lowercase: 'Lowercase',
-                uppercase: 'Uppercase',
-                aiCorrect: 'AI Correct',
-                copy: 'Copy Text',
-                clear: 'Clear All',
-                processing: 'Processing with AI...',
-                characters: 'characters'
-            },
-            'es': {
-                inputLabel: 'Ingresa tu texto:',
-                inputPlaceholder: 'Escribe o pega tu texto aquí...',
-                outputLabel: 'Texto procesado:',
-                outputPlaceholder: 'Tu texto procesado aparecerá aquí...',
-                lowercase: 'Minúsculas',
-                uppercase: 'Mayúsculas',
-                aiCorrect: 'Corrección IA',
-                copy: 'Copiar Texto',
-                clear: 'Limpiar Todo',
-                processing: 'Procesando con IA...',
-                characters: 'caracteres'
-            },
-            'fr': {
-                inputLabel: 'Entrez votre texte:',
-                inputPlaceholder: 'Tapez ou collez votre texte ici...',
-                outputLabel: 'Texte traité:',
-                outputPlaceholder: 'Votre texte traité apparaîtra ici...',
-                lowercase: 'Minuscules',
-                uppercase: 'Majuscules',
-                aiCorrect: 'Correction IA',
-                copy: 'Copier le texte',
-                clear: 'Tout effacer',
-                processing: 'Traitement avec IA...',
-                characters: 'caractères'
-            },
-            'de': {
-                inputLabel: 'Geben Sie Ihren Text ein:',
-                inputPlaceholder: 'Geben Sie Ihren Text hier ein oder fügen Sie ihn ein...',
-                outputLabel: 'Verarbeiteter Text:',
-                outputPlaceholder: 'Ihr verarbeiteter Text wird hier angezeigt...',
-                lowercase: 'Kleinbuchstaben',
-                uppercase: 'Großbuchstaben',
-                aiCorrect: 'KI-Korrektur',
-                copy: 'Text kopieren',
-                clear: 'Alles löschen',
-                processing: 'Verarbeitung mit KI...',
-                characters: 'Zeichen'
-            }
-        };
-
-        const t = translations[lang] || translations['en'];
-        
-        // Update labels and placeholders
-        document.querySelector('.input-section .section-label').textContent = t.inputLabel;
-        document.getElementById('text-input').placeholder = t.inputPlaceholder;
-        document.querySelector('.output-section .section-label').textContent = t.outputLabel;
-        document.getElementById('text-output').placeholder = t.outputPlaceholder;
-        
-        // Update button texts
-        document.querySelector('[data-operation="lowercase"] .btn-text').textContent = t.lowercase;
-        document.querySelector('[data-operation="uppercase"] .btn-text').textContent = t.uppercase;
-        document.querySelector('[data-operation="correct"] .btn-text').textContent = t.aiCorrect;
-        
-        document.getElementById('copy-btn').innerHTML = `<span class="btn-icon">📋</span>${t.copy}`;
-        document.getElementById('clear-btn').innerHTML = `<span class="btn-icon">🗑️</span>${t.clear}`;
-        
-        // Update loading text
-        document.querySelector('#loading-overlay p').textContent = t.processing;
-        
-        // Update character count label
-        const charCount = document.getElementById('char-count').textContent;
-        document.querySelector('.char-count').innerHTML = `<span id="char-count">${charCount}</span> ${t.characters}`;
+        localStorage.setItem('mayusc_language', lang);
+        this.updateUIText();
+        this.showNotification(`Language changed to ${this.getLanguageName(lang)}`, 'success');
     }
 
     getLanguageName(code) {
@@ -339,8 +265,102 @@ class MayuscApp {
         return languages[code] || code;
     }
 
+    updateUIText() {
+        const translations = {
+            'en': {
+                inputLabel: 'Enter your text:',
+                inputPlaceholder: 'Type or paste your text here...',
+                outputLabel: 'Processed text:',
+                outputPlaceholder: 'Your processed text will appear here...',
+                lowercase: 'Lowercase',
+                uppercase: 'Uppercase', 
+                aiCorrect: 'AI Correct',
+                copy: 'Copy Text',
+                clear: 'Clear All',
+                processing: 'Processing with AI...',
+                characters: 'characters',
+                settings: 'Settings',
+                darkMode: 'Dark Mode',
+                close: 'Close'
+            },
+            'es': {
+                inputLabel: 'Ingresa tu texto:',
+                inputPlaceholder: 'Escribe o pega tu texto aquí...',
+                outputLabel: 'Texto procesado:',
+                outputPlaceholder: 'Tu texto procesado aparecerá aquí...',
+                lowercase: 'Minúsculas',
+                uppercase: 'Mayúsculas',
+                aiCorrect: 'Corrección IA',
+                copy: 'Copiar Texto',
+                clear: 'Limpiar Todo',
+                processing: 'Procesando con IA...',
+                characters: 'caracteres',
+                settings: 'Configuración',
+                darkMode: 'Modo Oscuro',
+                close: 'Cerrar'
+            },
+            'fr': {
+                inputLabel: 'Entrez votre texte:',
+                inputPlaceholder: 'Tapez ou collez votre texte ici...',
+                outputLabel: 'Texte traité:',
+                outputPlaceholder: 'Votre texte traité apparaîtra ici...',
+                lowercase: 'Minuscules',
+                uppercase: 'Majuscules',
+                aiCorrect: 'Correction IA',
+                copy: 'Copier le texte',
+                clear: 'Tout effacer',
+                processing: 'Traitement avec IA...',
+                characters: 'caractères',
+                settings: 'Paramètres',
+                darkMode: 'Mode Sombre',
+                close: 'Fermer'
+            },
+            'de': {
+                inputLabel: 'Geben Sie Ihren Text ein:',
+                inputPlaceholder: 'Geben Sie Ihren Text hier ein oder fügen Sie ihn ein...',
+                outputLabel: 'Verarbeiteter Text:',
+                outputPlaceholder: 'Ihr verarbeiteter Text wird hier angezeigt...',
+                lowercase: 'Kleinbuchstaben',
+                uppercase: 'Großbuchstaben',
+                aiCorrect: 'KI-Korrektur',
+                copy: 'Text kopieren',
+                clear: 'Alles löschen',
+                processing: 'Verarbeitung mit KI...',
+                characters: 'Zeichen',
+                settings: 'Einstellungen',
+                darkMode: 'Dunkler Modus',
+                close: 'Schließen'
+            }
+        };
+
+        const t = translations[this.currentLanguage] || translations.en;
+        
+        // Actualizar interfaz principal
+        document.querySelector('.input-section .section-label').textContent = t.inputLabel;
+        document.getElementById('text-input').placeholder = t.inputPlaceholder;
+        document.querySelector('.output-section .section-label').textContent = t.outputLabel;
+        document.getElementById('text-output').placeholder = t.outputPlaceholder;
+        
+        document.querySelector('[data-operation="lowercase"]').textContent = t.lowercase;
+        document.querySelector('[data-operation="uppercase"]').textContent = t.uppercase;
+        document.querySelector('[data-operation="correct"]').textContent = t.aiCorrect;
+        
+        document.getElementById('copy-btn').textContent = t.copy;
+        document.getElementById('clear-btn').textContent = t.clear;
+        document.querySelector('#loading-overlay p').textContent = t.processing;
+        
+        const count = document.getElementById('char-count').textContent;
+        document.querySelector('.char-count').innerHTML = `<span id="char-count">${count}</span> ${t.characters}`;
+        
+        // Actualizar modal de settings
+        document.querySelector('#settings-modal h3').textContent = t.settings;
+        document.querySelector('#settings-modal label[for="language-select"]').textContent = 'Language:';
+        document.querySelector('.toggle-label').textContent = t.darkMode;
+        document.getElementById('close-settings').textContent = t.close;
+    }
+
     handleKeyboardShortcuts(event) {
-        // Ctrl/Cmd + Enter to process with AI
+        // Ctrl/Cmd + Enter para corrección con IA
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
             event.preventDefault();
             const correctBtn = document.querySelector('[data-operation="correct"]');
@@ -349,80 +369,36 @@ class MayuscApp {
             }
         }
         
-        // Escape to close sidebar
+        // Escape para cerrar sidebar y modal
         if (event.key === 'Escape') {
             this.closeSidebar();
+            this.hideSettingsModal();
         }
         
-        // Ctrl/Cmd + K to clear all
+        // Ctrl/Cmd + K para limpiar todo
         if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
             event.preventDefault();
             this.clearAll();
         }
     }
 
-    loadUserPreferences() {
-        // Load last text if exists
-        const lastText = this.getFromLocalStorage('lastText');
-        if (lastText) {
-            document.getElementById('text-input').value = lastText;
-            this.handleTextInput(lastText);
-        }
-    }
-
-    // LocalStorage helpers
-    saveToLocalStorage(key, value) {
-        try {
-            localStorage.setItem(`mayusc_${key}`, JSON.stringify(value));
-        } catch (error) {
-            console.warn('Could not save to localStorage:', error);
-        }
-    }
-
-    getFromLocalStorage(key) {
-        try {
-            const item = localStorage.getItem(`mayusc_${key}`);
-            return item ? JSON.parse(item) : null;
-        } catch (error) {
-            console.warn('Could not read from localStorage:', error);
-            return null;
-        }
-    }
-
-    removeFromLocalStorage(key) {
-        try {
-            localStorage.removeItem(`mayusc_${key}`);
-        } catch (error) {
-            console.warn('Could not remove from localStorage:', error);
-        }
-    }
-
-    showSuccess(message) {
-        this.showNotification(message, 'success');
-    }
-
-    showError(message) {
-        this.showNotification(message, 'error');
-    }
-
     showNotification(message, type) {
-        // Remove existing notifications
+        // Remover notificaciones existentes
         document.querySelectorAll('.notification').forEach(notification => {
             notification.remove();
         });
 
-        // Create notification element
+        // Crear notificación
         const notification = document.createElement('div');
         notification.className = `notification notification-${type}`;
         notification.textContent = message;
         
-        // Add to DOM
         document.body.appendChild(notification);
         
-        // Trigger animation
+        // Mostrar con animación
         setTimeout(() => notification.classList.add('show'), 10);
         
-        // Remove after delay
+        // Remover después de 4 segundos
         setTimeout(() => {
             notification.classList.remove('show');
             setTimeout(() => {
@@ -432,78 +408,21 @@ class MayuscApp {
             }, 300);
         }, 4000);
     }
-}
 
-// Add notification styles dynamically
-const notificationStyles = document.createElement('style');
-notificationStyles.textContent = `
-    .notification {
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        padding: 1rem 1.5rem;
-        border-radius: 8px;
-        color: white;
-        font-weight: 500;
-        z-index: 3000;
-        transform: translateX(100%);
-        opacity: 0;
-        transition: all 0.3s ease;
-        max-width: 400px;
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    }
-    
-    .notification.show {
-        transform: translateX(0);
-        opacity: 1;
-    }
-    
-    .notification-success {
-        background: #10b981;
-        border-left: 4px solid #059669;
-    }
-    
-    .notification-error {
-        background: #ef4444;
-        border-left: 4px solid #dc2626;
-    }
-    
-    @media (max-width: 768px) {
-        .notification {
-            right: 10px;
-            left: 10px;
-            max-width: none;
+    setupServiceWorker() {
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js')
+                .then(registration => {
+                    console.log('Service Worker registered successfully');
+                })
+                .catch(error => {
+                    console.log('Service Worker registration failed:', error);
+                });
         }
     }
-`;
+}
 
-// Add menu toggle animation styles
-const menuToggleStyles = document.createElement('style');
-menuToggleStyles.textContent = `
-    .menu-toggle.active span:nth-child(1) {
-        transform: rotate(45deg) translate(6px, 6px);
-    }
-    
-    .menu-toggle.active span:nth-child(2) {
-        opacity: 0;
-    }
-    
-    .menu-toggle.active span:nth-child(3) {
-        transform: rotate(-45deg) translate(6px, -6px);
-    }
-`;
-
-document.head.appendChild(notificationStyles);
-document.head.appendChild(menuToggleStyles);
-
-// Initialize app when DOM is loaded
+// Inicializar la aplicación cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', () => {
     new MayuscApp();
-    
-    // Add service worker for PWA (optional)
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js')
-            .then(registration => console.log('SW registered'))
-            .catch(error => console.log('SW registration failed'));
-    }
 });

@@ -39,10 +39,10 @@ async def home(request: Request):
     return templates.TemplateResponse("index.html", {
         "request": request,
         "title": "Mayusc - Professional Text Tools",
-        "description": "Transform and correct your text with AI-powered tools"
+        "description": settings.META_DESCRIPTION
     })
 
-# Health check para Render
+# Health check
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "service": "mayusc"}
